@@ -16,11 +16,26 @@ def load_embedding_model():
 
 embed_model = load_embedding_model()
 
-# Connect to the vector database we built
+# Build the vector database automatically on startup
 @st.cache_resource
 def load_collection():
     client = chromadb.PersistentClient(path="./chroma_db")
-    return client.get_collection(name="student_faq")
+    collection = client.get_or_create_collection(name="student_faq")
+
+    # Only rebuild if empty (avoids re-embedding on every local restart)
+    if collection.count() == 0:
+        with open("data.txt", "r", encoding="utf-8") as f:
+            text = f.read()
+        raw_chunks = text.split("\n\n")
+        chunks = [chunk.strip() for chunk in raw_chunks if chunk.strip()]
+
+        embeddings = embed_model.encode(chunks).tolist()
+        collection.add(
+            documents=chunks,
+            embeddings=embeddings,
+            ids=[f"chunk_{i}" for i in range(len(chunks))]
+        )
+    return collection
 
 collection = load_collection()
 
