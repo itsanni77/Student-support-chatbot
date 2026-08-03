@@ -56,3 +56,21 @@ The college has associate recruiters including Accenture, Wipro, Infosys, IBM, T
 
 HOW TO APPLY
 Students can apply through the official admissions portal at admissions.galgotiacollege.edu. Eligibility criteria, fee structure, and document checklist are available on the college website under the Admissions section.
+
+CAREER GUIDANCE - FIRST YEAR STUDENTS
+Focus on building strong fundamentals in mathematics, programming basics (C/C++/Python), and communication skills. Join at least one technical club or coding community. Start learning Git and version control early. Explore different domains (web development, AI/ML, core branch subjects) before committing to a specialization.
+
+CAREER GUIDANCE - SECOND YEAR STUDENTS
+Start building projects related to your interest area and add them to GitHub. Begin preparing for internships - many companies hire second and third year students for summer internships. Strengthen Data Structures and Algorithms (DSA) since most technical interviews test this heavily. Consider certifications relevant to your target role (AWS, Google, coursera courses).
+
+CAREER GUIDANCE - THIRD YEAR STUDENTS
+This is the most critical year for placement preparation. Apply for internships actively - they often convert into full-time offers. Build 2-3 solid projects that you can explain in depth during interviews. Practice DSA daily and start solving problems on platforms like LeetCode or GeeksforGeeks. Update your resume and LinkedIn profile. Start attending mock interviews and group discussions if your college offers them.
+
+CAREER GUIDANCE - FOURTH YEAR STUDENTS / PLACEMENT SEASON
+Placement season is usually the most intensive period. Keep your resume updated with your best 2-3 projects, in one page if possible. Practice company-specific interview patterns since different companies test different things (coding rounds, aptitude, HR rounds). Don't neglect core subject revision - many core branch companies test fundamentals. Apply broadly but prepare deeply for companies you're most interested in.
+
+RESUME TIPS
+Keep your resume to one page. Highlight projects with clear outcomes rather than just listing technologies. Quantify achievements where possible. List only relevant skills you can confidently discuss in an interview. Include a GitHub and LinkedIn link.
+
+INTERVIEW PREPARATION TIPS
+Practice explaining your projects clearly in under 2 minutes, covering what problem it solves, how you built it, and challenges you faced. Revise fundamentals of your core subjects (Data Structures, DBMS, Operating Systems, Computer Networks, OOP). Practice mock interviews with friends or seniors before actual placement season. Research the company beforehand and prepare a few thoughtful questions to ask the interviewer.
