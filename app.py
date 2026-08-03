@@ -5,6 +5,8 @@ from groq import Groq
 from dotenv import load_dotenv
 import os
 import tempfile
+import sqlite3
+from datetime import datetime
 
 from ingest import get_embedding_model, get_collection, add_document_to_knowledge_base, add_url_to_knowledge_base
 
@@ -21,6 +23,34 @@ embed_model = load_embedding_model()
 
 def load_collection():
     return get_collection()
+
+# Set up feedback database
+def init_feedback_db():
+    conn = sqlite3.connect("feedback.db")
+    c = conn.cursor()
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS feedback (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            question TEXT,
+            answer TEXT,
+            rating TEXT,
+            submitted_at TEXT
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+init_feedback_db()
+
+def save_feedback(question, answer, rating):
+    conn = sqlite3.connect("feedback.db")
+    c = conn.cursor()
+    c.execute(
+        "INSERT INTO feedback (question, answer, rating, submitted_at) VALUES (?, ?, ?, ?)",
+        (question, answer, rating, datetime.now().isoformat())
+    )
+    conn.commit()
+    conn.close()
 
 st.set_page_config(page_title="Knowledge Assistant", page_icon="📚", layout="wide")
 st.title("📚 Knowledge Assistant")
@@ -87,17 +117,60 @@ with st.sidebar:
     except Exception:
         st.write("No documents yet.")
 
+    st.divider()
+    st.header("📊 Feedback Stats")
+    try:
+        conn = sqlite3.connect("feedback.db")
+        c = conn.cursor()
+        c.execute("SELECT rating, COUNT(*) FROM feedback GROUP BY rating")
+        rows = c.fetchall()
+        conn.close()
+
+        stats = {r: n for r, n in rows}
+        total = sum(stats.values())
+        if total > 0:
+            positive = stats.get("up", 0)
+            st.write(f"**{positive}/{total}** rated helpful ({positive/total*100:.0f}%)")
+        else:
+            st.write("No feedback yet.")
+    except Exception:
+        st.write("No feedback yet.")
+
 # Main chat area
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-for msg in st.session_state.messages:
+for idx, msg in enumerate(st.session_state.messages):
     with st.chat_message(msg["role"]):
         st.write(msg["content"])
         if "sources" in msg and msg["sources"]:
             with st.expander("📎 Sources"):
                 for s in msg["sources"]:
                     st.write(f"- {s}")
+
+        # Show feedback buttons only for assistant messages
+        if msg["role"] == "assistant":
+            feedback_key = f"feedback_{idx}"
+            if feedback_key not in st.session_state:
+                st.session_state[feedback_key] = None
+
+            if st.session_state[feedback_key] is None:
+                col_up, col_down, col_rest = st.columns([0.06, 0.06, 0.88])
+                with col_up:
+                    if st.button("👍", key=f"up_{idx}"):
+                        save_feedback(msg.get("question", ""), msg["content"], "up")
+                        st.session_state[feedback_key] = "up"
+                        st.rerun()
+                with col_down:
+                    if st.button("👎", key=f"down_{idx}"):
+                        save_feedback(msg.get("question", ""), msg["content"], "down")
+                        st.session_state[feedback_key] = "down"
+                        st.rerun()
+            else:
+                if st.session_state[feedback_key] == "up":
+                    st.caption("👍 Thanks for the feedback!")
+                else:
+                    st.caption("👎 Thanks — we'll aim to improve.")
 
 def retrieve_context(question, n_results=3):
     collection = load_collection()
@@ -200,4 +273,10 @@ if user_question:
                     for s in sources:
                         st.write(f"- {s}")
 
-    st.session_state.messages.append({"role": "assistant", "content": answer, "sources": sources})
+    st.session_state.messages.append({
+        "role": "assistant",
+        "content": answer,
+        "sources": sources,
+        "question": user_question
+    })
+    st.rerun()
